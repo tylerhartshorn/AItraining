@@ -1,0 +1,36 @@
+import pandas as pd
+import io
+
+# 1. Sample Data Setup (Replace with your actual file reading)
+data = """ModelNumber,Description
+M101-CH,A standard faucet
+M205-BR,Sink fixture with bronze accents
+M330,Handle assembly only
+M412-CH/P,Shower head unit (Chrome)
+M500,Cabinet pull (Bronze finish)
+"""
+df = pd.read_csv(io.StringIO(data))
+
+# --- Mapping Logic ---
+
+def determine_finish(row):
+    model = row['ModelNumber']
+    desc = row['Description']
+
+    # Rule 1: Model number ends in -CH
+    if model.endswith('-CH'):
+        return 'Chrome'
+
+    # Rule 2: Description contains 'Bronze' (case-insensitive check recommended)
+    if 'Bronze' in desc or 'bronze' in desc:
+        return 'Bronze'
+
+    # Default if no rule matches
+    return 'Unspecified'
+
+# 2. Apply the function to create the new 'Finish' column
+df['Finish'] = df.apply(determine_finish, axis=1)
+
+# 3. Display the result
+print("--- Updated Product Data ---")
+print(df)
